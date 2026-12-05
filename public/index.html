@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Oruk Sandbox</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header>
+    <h1>Oruk Sandbox</h1>
+    <p class="sub">Hear what your audio says about how people feel. No code, no setup.</p>
+    <span id="mode-badge" class="badge" hidden>Mock mode</span>
+  </header>
+
+  <main>
+    <section class="card" aria-labelledby="step1">
+      <h2 id="step1">1. Choose audio</h2>
+      <div class="tabs" role="tablist">
+        <button role="tab" class="tab active" data-tab="sample" aria-selected="true">Try a sample</button>
+        <button role="tab" class="tab" data-tab="upload" aria-selected="false">Upload a file</button>
+        <button role="tab" class="tab" data-tab="record" aria-selected="false">Record your voice</button>
+      </div>
+
+      <div class="panel" data-panel="sample">
+        <label for="sample-select">Sample</label>
+        <select id="sample-select"></select>
+      </div>
+
+      <div class="panel" data-panel="upload" hidden>
+        <label for="file-input">Audio file (WAV, FLAC, MP3, M4A, OGG or WebM, up to 30 MB)</label>
+        <input id="file-input" type="file" accept=".wav,.flac,.mp3,.m4a,.ogg,.webm,audio/*" />
+      </div>
+
+      <div class="panel" data-panel="record" hidden>
+        <button id="record-btn" class="secondary">Start recording</button>
+        <span id="record-status" class="muted"></span>
+        <audio id="record-preview" controls hidden></audio>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>2. Analyze</h2>
+      <button id="analyze-btn" class="primary">Analyze audio</button>
+      <span id="status" class="muted" role="status"></span>
+    </section>
+
+    <section id="results" class="card" hidden aria-live="polite">
+      <h2>3. Results</h2>
+      <p class="label">Transcript</p>
+      <blockquote id="transcript"></blockquote>
+      <p id="meta" class="muted"></p>
+
+      <div class="grid">
+        <div>
+          <p class="label">Emotions</p>
+          <ul id="emotions" class="bars"></ul>
+        </div>
+        <div>
+          <p class="label">Speaking style</p>
+          <ul id="styles" class="bars"></ul>
+        </div>
+      </div>
+      <p class="hint">Scores run from 0 to 1 and are independent, so they don't add up to 1.</p>
+
+      <details>
+        <summary>Raw JSON response</summary>
+        <pre id="raw"></pre>
+      </details>
+    </section>
+
+    <section id="next" class="card" hidden>
+      <h2>Do this in your own code</h2>
+      <p>This is the exact request the sandbox just made for you. Swap in your API key from <a href="https://oruk.ai/account" target="_blank" rel="noopener">your account</a>.</p>
+      <div class="tabs small">
+        <button class="tab active" data-code="curl">cURL</button>
+        <button class="tab" data-code="python">Python</button>
+        <button class="tab" data-code="node">Node</button>
+      </div>
+      <pre id="code-snippet"></pre>
+      <button id="copy-btn" class="secondary">Copy</button>
+    </section>
+  </main>
+
+  <footer class="muted">Prototype by Product Space UIUC for Oruk. Audio is sent to the Oruk API for analysis and is not stored by this sandbox.</footer>
+  <script src="app.js"></script>
+</body>
+</html>

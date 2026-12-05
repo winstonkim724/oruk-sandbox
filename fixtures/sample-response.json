@@ -1,0 +1,38 @@
+{
+  "id": "speech_mock_0001",
+  "object": "speech.result",
+  "task": "analysis",
+  "model": "oruk-resonance",
+  "text": "I can't believe we actually pulled it off, this is amazing.",
+  "tagged_text": "I can't believe we actually pulled it off, this is amazing.",
+  "language": "en",
+  "duration": 2.84,
+  "emotions": [
+    { "label": "happy", "score": 0.94 },
+    { "label": "excited", "score": 0.71 },
+    { "label": "surprised", "score": 0.38 },
+    { "label": "neutral", "score": 0.06 }
+  ],
+  "styles": [
+    { "label": "energetic", "score": 0.83 },
+    { "label": "warm", "score": 0.66 },
+    { "label": "casual", "score": 0.41 }
+  ],
+  "segments": [
+    {
+      "id": 0,
+      "start": 0.0,
+      "end": 2.84,
+      "text": "I can't believe we actually pulled it off, this is amazing.",
+      "tagged_text": "I can't believe we actually pulled it off, this is amazing.",
+      "words": [],
+      "emotions": [{ "label": "happy", "score": 0.94 }],
+      "styles": [{ "label": "energetic", "score": 0.83 }],
+      "speaker": null
+    }
+  ],
+  "diarized": false,
+  "speakers": [],
+  "usage": { "audio_seconds": 2.84, "billable_seconds": 2.84 },
+  "_note": "Illustrative fixture shaped like the documented speech.result envelope. Not a real model output."
+}
