@@ -2,6 +2,8 @@ import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 
 process.env.MOCK = "1";
+process.env.STATS_FILE = "off";
+process.env.RATE_LIMIT_PER_MIN = "100";
 const { createApp } = await import("../server.js");
 
 let server;
@@ -49,7 +51,7 @@ test("request with no audio is rejected", async () => {
 });
 
 // ---- v2 ----
-const { friendlyMessage, EVENT_NAMES } = await import("../server.js");
+const { friendlyMessage, EVENT_NAMES, normaliseFilename, retryDelayMs } = await import("../server.js");
 
 test("diarize=true returns a multi-speaker result in mock mode", async () => {
   const form = new FormData();
@@ -91,4 +93,41 @@ test("funnel events are counted and unknown events rejected", async () => {
   assert.equal(after.snippet_copied, before.snippet_copied + 1);
   assert.ok(after.sandbox_run >= 1);
   assert.deepEqual(Object.keys(after).sort(), [...EVENT_NAMES].sort());
+});
+
+test("error.code takes priority over status for messages", () => {
+  assert.match(friendlyMessage(402, "trial_minutes_exhausted"), /trial/);
+  assert.match(friendlyMessage(503, "diarization_upstream_failed"), /Split by speaker/);
+  assert.match(friendlyMessage(402, "something_new"), /demo credit/);
+});
+
+test("recorded audio gets an extension matching its real type", () => {
+  assert.equal(normaliseFilename("recording", "audio/mp4"), "recording.m4a");
+  assert.equal(normaliseFilename("recording", "audio/webm;codecs=opus"), "recording.webm");
+  assert.equal(normaliseFilename("talk.mp3", "audio/mpeg"), "talk.mp3");
+  assert.equal(normaliseFilename("", "audio/ogg"), "upload.ogg");
+});
+
+test("retry delay honours Retry-After and caps it", () => {
+  assert.equal(retryDelayMs(0, "2"), 2000);
+  assert.equal(retryDelayMs(0, "999"), 10000);
+  const d = retryDelayMs(1, null);
+  assert.ok(d >= 1000 && d < 1300);
+});
+
+test("num_speakers outside 1-32 is rejected", async () => {
+  const form = new FormData();
+  form.append("sample", "happy");
+  form.append("diarize", "true");
+  form.append("num_speakers", "40");
+  const res = await fetch(`${base}/api/analyze`, { method: "POST", body: form });
+  assert.equal(res.status, 400);
+  assert.equal((await res.json()).error.param, "num_speakers");
+});
+
+test("unknown sample ids like __proto__ are rejected", async () => {
+  const form = new FormData();
+  form.append("sample", "__proto__");
+  const res = await fetch(`${base}/api/analyze`, { method: "POST", body: form });
+  assert.equal(res.status, 400);
 });

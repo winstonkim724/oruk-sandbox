@@ -5,6 +5,10 @@ import { readFile, writeFile, mkdir } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
 
+process.env.STATS_FILE = "off";
+process.env.MOCK = "1";
+const { SAMPLES } = await import("../server.js");
+
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 const read = (p) => readFile(path.join(root, p), "utf8");
 
@@ -18,7 +22,9 @@ const demo = {
     mock: true,
     model: "oruk-resonance",
     endpoint: "https://speech-api.oruk.ai/v1/audio/analysis",
-    samples: [{ id: "happy", label: "Happy (Oruk demo sample)", url: "https://oruk.ai/samples/emotional/1029_IEO_HAP_HI.wav", filename: "sample-happy.wav" }],
+    diarizeSupported: true,
+    maxBytes: 30 * 1024 * 1024,
+    samples: Object.entries(SAMPLES).map(([id, s]) => ({ id, label: s.label, url: s.url, filename: s.filename })),
   },
   fixtures: { single: JSON.parse(single), diarized: JSON.parse(diarized) },
 };
@@ -32,3 +38,4 @@ const out = html
 await mkdir(path.join(root, "dist"), { recursive: true });
 await writeFile(path.join(root, "dist", "demo.html"), out);
 console.log("Wrote dist/demo.html");
+process.exit(0); // server.js keeps a timer for the rate limiter

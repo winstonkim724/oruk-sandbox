@@ -21,6 +21,9 @@ Built by Product Space UIUC as part of the Oruk engagement (homepage to first AP
 | Shareable demo | None | `npm run build:demo` writes `dist/demo.html`, one self-contained file that runs entirely on mock fixtures (no server, no key) |
 | Mock mode | One fixture | Adds a two-speaker fixture (`fixtures/sample-diarized.json`) returned when `diarize=true` |
 
+| Look | Plain cards | Modern refresh: Inter type, sticky top bar, sample cards, mic button with live level meter, syntax-highlighted code, result "verdict" ring, toasts, and automatic **dark mode** |
+| Matches the Oruk docs | Partly | `num_speakers` (1-32, with diarize), messages keyed on `error.code` (e.g. `trial_minutes_exhausted`, `diarization_upstream_failed`) with a "retry without speaker split" button, automatic retry of 429/5xx honouring `Retry-After` with the same `X-Request-ID`, second Oruk sample (`oruk-quickstart.wav`) |
+
 Outline items covered here: 3 (UX polish: loading state, friendlier errors, mobile), 4 (path to first API call) and 5 (measurement, in memory for now). Items 1, 2 and 6 are still open.
 
 ## Why
@@ -37,6 +40,10 @@ Browser (public/)  ──audio──▶  Sandbox server (server.js)  ──Beare
 - The API key lives only on the server (`ORUK_API_KEY`). The browser never sees it.
 - `POST /api/analyze` accepts either a known sample id or one uploaded/recorded file (WAV, FLAC, MP3, M4A, OGG, WebM, up to 30 MB) and forwards it to `https://speech-api.oruk.ai/v1/audio/analysis` with `model=oruk-resonance` and a fresh `X-Request-ID`.
 - A simple per-IP rate limit (5 requests per minute by default) protects a shared demo key.
+- Retries: 429, 500, 502, 503 and 504 are retried up to `ORUK_MAX_RETRIES` (default 2) times, honouring `Retry-After` and reusing the same `X-Request-ID`. Other 4xx errors are never retried.
+- Recordings: Safari records MP4/AAC and Chrome/Firefox record WebM or Ogg; the file is named to match its real format.
+- Funnel counts: `/api/events` counts sandbox steps and saves them to `data/stats.json` (`STATS_FILE`; set `STATS_FILE=off` to disable). `/api/stats` needs `Authorization: Bearer $STATS_TOKEN` when `STATS_TOKEN` is set, and is hidden in live mode without it.
+- Behind a proxy or load balancer, set `TRUST_PROXY=1` so the rate limit sees each visitor's IP.
 - **Mock mode:** with no key set (or `MOCK=1`), the server returns an illustrative fixture shaped like the documented `speech.result` response. No API call, no cost.
 
 ## Run it locally
