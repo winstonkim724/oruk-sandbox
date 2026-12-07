@@ -1,6 +1,13 @@
-// Oruk Sandbox server.
+// Oruk Sandbox server (v2: request builder).
 // The browser never sees the API key. It sends audio to /api/analyze,
 // and this server calls the Oruk API with the key from the environment.
+//
+// v2 adds, compared with v1:
+//  - diarize support in mock mode (returns a two-speaker fixture)
+//  - a friendly, actionable message for each upstream HTTP status
+//  - latency + request id on every response so the UI can show them
+//  - /api/events + /api/stats: counts sandbox funnel steps separately from
+//    real API usage (playground runs are not activation)
 
 import express from "express";
 import multer from "multer";
@@ -30,6 +37,38 @@ export const SAMPLES = {
     filename: "sample-happy.wav",
   },
 };
+
+// What to tell a sandbox visitor for each upstream status. Keyed by HTTP status
+// so it works whatever the exact Oruk error type string turns out to be.
+export const FRIENDLY_ERRORS = {
+  400: "The API couldn't read that request. Try a different audio file.",
+  401: "The sandbox's API key was rejected. This is our problem, not yours. Please try again later.",
+  402: "The sandbox has used up its demo credit for now. Create your own free key to keep going.",
+  403: "The sandbox's API key isn't allowed to do this. Please try again later.",
+  413: "That file is too large. Oruk accepts files up to 30 MB.",
+  415: "That audio format isn't supported. Use WAV, FLAC, MP3, M4A, OGG or WebM.",
+  422: "The API couldn't process that audio. Make sure it contains speech and try again.",
+  429: "Lots of people are trying the sandbox right now. Wait a moment and try again.",
+};
+export function friendlyMessage(status) {
+  if (FRIENDLY_ERRORS[status]) return FRIENDLY_ERRORS[status];
+  if (status >= 500) return "The Oruk API had a problem. Please try again in a minute.";
+  return `The request failed (HTTP ${status}).`;
+}
+
+// Funnel steps the sandbox counts. In memory only: swap for a real store
+// (or the Oruk analytics pipeline) when this moves into oruk-speech-lab.
+export const EVENT_NAMES = [
+  "sandbox_run",
+  "snippet_viewed",
+  "snippet_copied",
+  "get_key_clicked",
+  "docs_clicked",
+];
+const counts = Object.fromEntries(EVENT_NAMES.map((n) => [n, 0]));
+export function track(name) {
+  if (name in counts) counts[name] += 1;
+}
 
 const upload = multer({
   storage: multer.memoryStorage(),
@@ -83,21 +122,40 @@ async function callOruk({ buffer, filename, diarize }) {
   return { status: res.status, body, requestId };
 }
 
+async function loadFixture(diarize) {
+  const name = diarize ? "sample-diarized.json" : "sample-response.json";
+  return JSON.parse(await readFile(path.join(__dirname, "fixtures", name), "utf8"));
+}
+
 export function createApp() {
   const app = express();
   app.use(express.static(path.join(__dirname, "public")));
+  app.use("/api/events", express.json({ limit: "2kb" }));
 
   app.get("/api/config", (_req, res) => {
     res.json({
       mock: MOCK,
       model: MODEL,
-      samples: Object.entries(SAMPLES).map(([id, s]) => ({ id, label: s.label })),
+      endpoint: ORUK_API_URL,
+      samples: Object.entries(SAMPLES).map(([id, s]) => ({ id, label: s.label, url: s.url, filename: s.filename })),
       maxBytes: MAX_BYTES,
       allowedTypes: ALLOWED_EXT,
     });
   });
 
+  app.post("/api/events", (req, res) => {
+    const name = req.body?.name;
+    if (!EVENT_NAMES.includes(name)) {
+      return res.status(400).json({ error: { type: "invalid_request_error", message: "Unknown event." } });
+    }
+    track(name);
+    res.status(204).end();
+  });
+
+  app.get("/api/stats", (_req, res) => res.json({ counts }));
+
   app.post("/api/analyze", upload.single("file"), async (req, res) => {
+    const started = Date.now();
     try {
       if (rateLimited(req.ip)) {
         return res.status(429).json({
@@ -126,16 +184,25 @@ export function createApp() {
         });
       }
 
+      track("sandbox_run");
+
       if (MOCK) {
-        const fixture = JSON.parse(
-          await readFile(path.join(__dirname, "fixtures", "sample-response.json"), "utf8")
-        );
-        return res.json({ mock: true, requestId: `mock_${randomUUID()}`, result: fixture });
+        const result = await loadFixture(diarize);
+        return res.json({ mock: true, requestId: `mock_${randomUUID()}`, latencyMs: Date.now() - started, result });
       }
 
       const { status, body, requestId } = await callOruk({ buffer, filename, diarize });
-      if (status >= 400) return res.status(status).json({ mock: false, requestId, ...body });
-      return res.json({ mock: false, requestId, result: body });
+      const latencyMs = Date.now() - started;
+      if (status >= 400) {
+        return res.status(status).json({
+          mock: false,
+          requestId,
+          latencyMs,
+          upstream: body?.error ?? null, // kept for the raw view and debugging
+          error: { type: body?.error?.type || "upstream_error", message: friendlyMessage(status) },
+        });
+      }
+      return res.json({ mock: false, requestId, latencyMs, result: body });
     } catch (err) {
       console.error("[analyze]", err.message);
       return res.status(502).json({
@@ -162,6 +229,6 @@ export function createApp() {
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   createApp().listen(PORT, () => {
-    console.log(`Oruk Sandbox running at http://localhost:${PORT} (${MOCK ? "MOCK mode" : "live API"})`);
+    console.log(`Oruk Sandbox v2 running at http://localhost:${PORT} (${MOCK ? "MOCK mode" : "live API"})`);
   });
 }

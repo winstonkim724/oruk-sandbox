@@ -1,8 +1,8 @@
 {
   "name": "oruk-sandbox",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
-  "description": "No-code playground for the Oruk speech analysis API: pick a sample, upload a file or record your voice, and see the result without writing code.",
+  "description": "No-code playground for the Oruk speech analysis API (v2: request builder with live code, timeline view and funnel counts).",
   "type": "module",
   "engines": {
     "node": ">=20"
@@ -11,7 +11,8 @@
     "start": "node server.js",
     "dev": "node --watch server.js",
     "mock": "MOCK=1 node server.js",
-    "test": "node --test"
+    "test": "node --test",
+    "build:demo": "node scripts/build-demo.js"
   },
   "dependencies": {
     "express": "^4.21.2",

@@ -7,78 +7,133 @@
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <header>
-    <h1>Oruk Sandbox</h1>
-    <p class="sub">Hear what your audio says about how people feel. No code, no setup.</p>
-    <span id="mode-badge" class="badge" hidden>Mock mode</span>
+  <header class="top">
+    <div class="brand">
+      <h1>Oruk Sandbox</h1>
+      <span id="mode-badge" class="badge" hidden>Mock mode</span>
+    </div>
+    <p class="sub">Build a request, run it, and see what Oruk hears. The code on the left is exactly what gets sent.</p>
+
+    <ol class="path" aria-label="Your path to a first API call">
+      <li data-step="run"><span class="dot">1</span>Run a request here</li>
+      <li data-step="copy"><span class="dot">2</span>Copy the code</li>
+      <li data-step="key"><span class="dot">3</span><a id="key-link" href="https://oruk.ai/account" target="_blank" rel="noopener">Get your API key</a></li>
+      <li data-step="own"><span class="dot">4</span>Run it from your machine</li>
+    </ol>
   </header>
 
-  <main>
-    <section class="card" aria-labelledby="step1">
-      <h2 id="step1">1. Choose audio</h2>
-      <div class="tabs" role="tablist">
-        <button role="tab" class="tab active" data-tab="sample" aria-selected="true">Try a sample</button>
-        <button role="tab" class="tab" data-tab="upload" aria-selected="false">Upload a file</button>
-        <button role="tab" class="tab" data-tab="record" aria-selected="false">Record your voice</button>
+  <main class="split">
+    <!-- LEFT: request builder -->
+    <section class="pane" aria-labelledby="req-h">
+      <div class="pane-head">
+        <h2 id="req-h">Request</h2>
+        <code class="endpoint">POST /v1/audio/analysis</code>
       </div>
 
-      <div class="panel" data-panel="sample">
-        <label for="sample-select">Sample</label>
-        <select id="sample-select"></select>
-      </div>
-
-      <div class="panel" data-panel="upload" hidden>
-        <label for="file-input">Audio file (WAV, FLAC, MP3, M4A, OGG or WebM, up to 30 MB)</label>
-        <input id="file-input" type="file" accept=".wav,.flac,.mp3,.m4a,.ogg,.webm,audio/*" />
-      </div>
-
-      <div class="panel" data-panel="record" hidden>
-        <button id="record-btn" class="secondary">Start recording</button>
-        <span id="record-status" class="muted"></span>
-        <audio id="record-preview" controls hidden></audio>
-      </div>
-    </section>
-
-    <section class="card">
-      <h2>2. Analyze</h2>
-      <button id="analyze-btn" class="primary">Analyze audio</button>
-      <span id="status" class="muted" role="status"></span>
-    </section>
-
-    <section id="results" class="card" hidden aria-live="polite">
-      <h2>3. Results</h2>
-      <p class="label">Transcript</p>
-      <blockquote id="transcript"></blockquote>
-      <p id="meta" class="muted"></p>
-
-      <div class="grid">
-        <div>
-          <p class="label">Emotions</p>
-          <ul id="emotions" class="bars"></ul>
+      <fieldset class="field">
+        <legend>Audio</legend>
+        <div class="seg" role="tablist">
+          <button role="tab" class="seg-btn active" data-src="sample" aria-selected="true">Sample</button>
+          <button role="tab" class="seg-btn" data-src="upload" aria-selected="false">Upload</button>
+          <button role="tab" class="seg-btn" data-src="record" aria-selected="false">Record</button>
         </div>
-        <div>
-          <p class="label">Speaking style</p>
-          <ul id="styles" class="bars"></ul>
-        </div>
-      </div>
-      <p class="hint">Scores run from 0 to 1 and are independent, so they don't add up to 1.</p>
 
-      <details>
-        <summary>Raw JSON response</summary>
-        <pre id="raw"></pre>
-      </details>
+        <div class="src" data-panel="sample">
+          <select id="sample-select" aria-label="Sample"></select>
+        </div>
+        <div class="src" data-panel="upload" hidden>
+          <label class="drop" id="drop">
+            <input id="file-input" type="file" accept=".wav,.flac,.mp3,.m4a,.ogg,.webm,audio/*" />
+            <span id="drop-text">Drop an audio file or <u>browse</u><br /><small>WAV, FLAC, MP3, M4A, OGG or WebM, up to 30 MB</small></span>
+          </label>
+        </div>
+        <div class="src" data-panel="record" hidden>
+          <button id="record-btn" class="ghost"><span class="rec-dot"></span><span id="record-label">Start recording</span></button>
+          <span id="record-status" class="muted"></span>
+        </div>
+        <audio id="player" controls hidden></audio>
+      </fieldset>
+
+      <fieldset class="field">
+        <legend>Options</legend>
+        <label class="row">
+          <span><code>model</code></span>
+          <code id="model-name" class="pill">oruk-resonance</code>
+        </label>
+        <label class="row toggle">
+          <span><code>diarize</code> <small class="muted">Split the result by speaker</small></span>
+          <input id="diarize" type="checkbox" />
+        </label>
+      </fieldset>
+
+      <div class="code-box">
+        <div class="code-head">
+          <div class="seg small">
+            <button class="seg-btn active" data-code="curl">cURL</button>
+            <button class="seg-btn" data-code="python">Python</button>
+            <button class="seg-btn" data-code="node">Node</button>
+          </div>
+          <button id="copy-btn" class="ghost small">Copy</button>
+        </div>
+        <pre id="code-snippet" aria-label="Request code"></pre>
+      </div>
+
+      <button id="run-btn" class="primary">Send request <kbd>⌘↵</kbd></button>
     </section>
 
-    <section id="next" class="card" hidden>
-      <h2>Do this in your own code</h2>
-      <p>This is the exact request the sandbox just made for you. Swap in your API key from <a href="https://oruk.ai/account" target="_blank" rel="noopener">your account</a>.</p>
-      <div class="tabs small">
-        <button class="tab active" data-code="curl">cURL</button>
-        <button class="tab" data-code="python">Python</button>
-        <button class="tab" data-code="node">Node</button>
+    <!-- RIGHT: response viewer -->
+    <section class="pane" aria-labelledby="res-h" aria-live="polite">
+      <div class="pane-head">
+        <h2 id="res-h">Response</h2>
+        <span id="res-status" class="status-chip" hidden></span>
       </div>
-      <pre id="code-snippet"></pre>
-      <button id="copy-btn" class="secondary">Copy</button>
+
+      <div id="empty" class="empty">
+        <p>Send a request to see the result here.</p>
+        <p class="muted">You'll get a transcript, emotion and speaking-style scores, and a timeline of the audio.</p>
+      </div>
+
+      <div id="loading" class="loading" hidden>
+        <div class="wave"><i></i><i></i><i></i><i></i><i></i></div>
+        <p>Listening…</p>
+      </div>
+
+      <div id="error" class="error-box" hidden role="alert"></div>
+
+      <div id="result" hidden>
+        <div class="seg small view-tabs">
+          <button class="seg-btn active" data-view="summary">Summary</button>
+          <button class="seg-btn" data-view="timeline">Timeline</button>
+          <button class="seg-btn" data-view="json">JSON</button>
+        </div>
+
+        <div data-viewpanel="summary">
+          <div id="headline" class="headline"></div>
+          <blockquote id="transcript"></blockquote>
+          <div class="grid">
+            <div><p class="label">Emotions</p><ul id="emotions" class="bars"></ul></div>
+            <div><p class="label">Speaking style</p><ul id="styles" class="bars"></ul></div>
+          </div>
+          <p class="hint">Scores run from 0 to 1 and are independent, so they don't add up to 1.</p>
+        </div>
+
+        <div data-viewpanel="timeline" hidden>
+          <p class="hint">Each block is a segment, coloured by its strongest emotion. Click one to play it.</p>
+          <div id="timeline" class="timeline"></div>
+          <ul id="legend" class="legend"></ul>
+          <ol id="segments" class="segments"></ol>
+        </div>
+
+        <div data-viewpanel="json" hidden>
+          <pre id="raw"></pre>
+        </div>
+
+        <div class="next">
+          <p><strong>That worked.</strong> The same request runs from your own code. Copy the request code, then swap in your own key.</p>
+          <a id="next-key" class="primary as-link" href="https://oruk.ai/account" target="_blank" rel="noopener">Get your API key</a>
+          <a id="next-docs" class="ghost as-link" href="https://oruk.ai/docs/quickstart" target="_blank" rel="noopener">Read the quickstart</a>
+        </div>
+      </div>
     </section>
   </main>
 

@@ -4,6 +4,25 @@ A no-code playground for the Oruk speech analysis API. A visitor picks a sample,
 
 Built by Product Space UIUC as part of the Oruk engagement (homepage to first API call).
 
+> **This branch (`v2-request-builder`) is an alternative version** of the sandbox, for comparing approaches. v1 is a three-step form (choose, analyze, results) that shows code only after the run. v2 puts the request and the response side by side, so the code is visible and updates live from the very first click.
+
+## What's different in v2
+
+| | v1 (`main`) | v2 (this branch) |
+|---|---|---|
+| Layout | Three stacked cards | Two panes: request builder and response viewer |
+| Code snippet | Shown after a run | Always visible, updates live as you change audio source or options |
+| Options | `diarize` supported server-side only | `diarize` toggle in the UI, reflected in the snippet and the result |
+| Results | Transcript, bars, raw JSON | Summary headline ("Sounds mostly *neutral* and *conversational*"), coloured emotion bars, **Timeline** with speaker lanes and click-to-play segments, JSON |
+| Response meta | None | Status chip with HTTP status, latency and `X-Request-ID` (hover) |
+| Errors | Upstream message passed through | Plain-language message for each HTTP status (`FRIENDLY_ERRORS` in `server.js`), raw upstream error kept in the response for debugging |
+| Path to first call | Link to account in the snippet card | A four-step progress strip (run, copy, get key, run it yourself) plus a "that worked" panel with key and quickstart links |
+| Measurement | None | `POST /api/events` and `GET /api/stats` count sandbox runs, snippet views and copies, and key and docs clicks, kept separate from real API usage |
+| Shareable demo | None | `npm run build:demo` writes `dist/demo.html`, one self-contained file that runs entirely on mock fixtures (no server, no key) |
+| Mock mode | One fixture | Adds a two-speaker fixture (`fixtures/sample-diarized.json`) returned when `diarize=true` |
+
+Outline items covered here: 3 (UX polish: loading state, friendlier errors, mobile), 4 (path to first API call) and 5 (measurement, in memory for now). Items 1, 2 and 6 are still open.
+
 ## Why
 
 Most new Oruk signups never make a first API call. The sandbox lets people see what the API does in seconds, then hands them the exact request in cURL, Python or Node so the next step to a real programmatic call is copy and paste.
@@ -29,6 +48,7 @@ npm install
 cp .env.example .env     # leave ORUK_API_KEY empty for mock mode
 npm run mock             # or: npm start (uses the key in your environment)
 npm test
+npm run build:demo       # optional: dist/demo.html, a static mock-only demo
 ```
 
 Open http://localhost:3000.
@@ -42,6 +62,7 @@ Never commit `.env` or paste a key in Slack or screenshots. Use your Product Spa
 - [x] Results view: transcript, emotion and style bars, raw JSON
 - [x] "Do this in your own code" snippets (cURL, Python, Node) for the request just made
 - [x] Mock mode and tests (`npm test`)
+- [x] v2: live snippet, diarize toggle, timeline view, friendly errors, funnel counts, static demo build
 - [ ] Live call verified with an evaluation key (only mock mode has been tested so far)
 
 ## Outline and next steps

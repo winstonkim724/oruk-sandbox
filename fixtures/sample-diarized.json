@@ -1,0 +1,63 @@
+{
+  "id": "speech_mock_0002",
+  "object": "speech.result",
+  "task": "analysis",
+  "model": "oruk-resonance",
+  "text": "Did you see the numbers this morning? I did, honestly I'm a bit worried. Don't be, the drop is seasonal. We'll be fine by March.",
+  "tagged_text": "Did you see the numbers this morning? I did, honestly I'm a bit worried. Don't be, the drop is seasonal. We'll be fine by March.",
+  "language": "en",
+  "duration": 9.6,
+  "emotions": [
+    { "label": "neutral", "score": 0.58 },
+    { "label": "anxious", "score": 0.47 },
+    { "label": "calm", "score": 0.44 },
+    { "label": "curious", "score": 0.31 }
+  ],
+  "styles": [
+    { "label": "conversational", "score": 0.79 },
+    { "label": "reassuring", "score": 0.52 },
+    { "label": "hesitant", "score": 0.36 }
+  ],
+  "segments": [
+    {
+      "id": 0, "start": 0.0, "end": 2.1,
+      "text": "Did you see the numbers this morning?",
+      "tagged_text": "Did you see the numbers this morning?",
+      "words": [],
+      "emotions": [{ "label": "curious", "score": 0.72 }, { "label": "neutral", "score": 0.4 }],
+      "styles": [{ "label": "conversational", "score": 0.81 }],
+      "speaker": "SPEAKER_00"
+    },
+    {
+      "id": 1, "start": 2.4, "end": 5.3,
+      "text": "I did, honestly I'm a bit worried.",
+      "tagged_text": "I did, honestly I'm a bit worried.",
+      "words": [],
+      "emotions": [{ "label": "anxious", "score": 0.81 }, { "label": "sad", "score": 0.29 }],
+      "styles": [{ "label": "hesitant", "score": 0.64 }],
+      "speaker": "SPEAKER_01"
+    },
+    {
+      "id": 2, "start": 5.6, "end": 7.7,
+      "text": "Don't be, the drop is seasonal.",
+      "tagged_text": "Don't be, the drop is seasonal.",
+      "words": [],
+      "emotions": [{ "label": "calm", "score": 0.77 }, { "label": "neutral", "score": 0.5 }],
+      "styles": [{ "label": "reassuring", "score": 0.74 }],
+      "speaker": "SPEAKER_00"
+    },
+    {
+      "id": 3, "start": 7.8, "end": 9.6,
+      "text": "We'll be fine by March.",
+      "tagged_text": "We'll be fine by March.",
+      "words": [],
+      "emotions": [{ "label": "calm", "score": 0.69 }, { "label": "happy", "score": 0.33 }],
+      "styles": [{ "label": "reassuring", "score": 0.66 }],
+      "speaker": "SPEAKER_00"
+    }
+  ],
+  "diarized": true,
+  "speakers": ["SPEAKER_00", "SPEAKER_01"],
+  "usage": { "audio_seconds": 9.6, "billable_seconds": 9.6 },
+  "_note": "Illustrative two-speaker fixture shaped like the documented speech.result envelope. Not a real model output."
+}
